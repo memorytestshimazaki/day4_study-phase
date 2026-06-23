@@ -58,7 +58,7 @@ const DAY = 4;
 
 let timeline = [];
 const GAS_URL =
-"https://script.google.com/macros/s/AKfycbykXLPo7yOkRlGzwbBA8leKtM4_Qqq_wF9uLB9GwVDpDaYfkJb47is2StaHIp-OLpiR/exec";
+"https://script.google.com/macros/s/AKfycbwj995Kx89a03AbUmvUfjdOJRjVGAQKiJvt1zoBC6myGpVMduFg2la6dAoUtqiO1CZy/exec";
 
 let participant_id = "";
 let study_start = "";
@@ -99,7 +99,9 @@ timeline.push({
 
         participant_id: participant_id,
 
-        day: DAY
+        day: DAY,
+
+         word_order:  word_order
 
       })
 
@@ -118,7 +120,7 @@ timeline.push({
   type: jsPsychHtmlButtonResponse,
 
   stimulus: `
-    <div class="center-text"
+   <div class="center-text"
          style="font-size:18px; line-height:1.8;">
       これから単語が1語ずつ表示されます。<br>
       後ほどテストを行うので、<br>
@@ -138,21 +140,21 @@ timeline.push({
 ------------------------ */
 
 let study_words = [
-"警報",
-"疲弊",
-"侮蔑",
-"失敗",
-"残忍",
-"悠長",
-"強力",
-"打撃",
-"投資",
-"雑魚",
-"天国",
-"展望",
-"優秀",
-"日光",
-"名声"
+{id: 91, word: "警報"},
+{id: 92, word: "疲弊"},
+{id: 93, word: "侮蔑"},
+{id: 94, word: "失敗"},
+{id: 95, word: "残忍"},
+{id: 96, word: "悠長"},
+{id: 97, word: "強力"},
+{id: 98, word: "打撃"},
+{id: 99, word: "投資"},
+{id: 100, word: "雑魚"},
+{id: 101, word: "天国"},
+{id: 102, word: "展望"},
+{id: 103, word: "優秀"},
+{id: 104, word: "日光"},
+{id: 105, word: "名声"}
 ];
 
 /* ------------------------
@@ -160,13 +162,16 @@ let study_words = [
 ------------------------ */
 
 study_words = jsPsych.randomization.shuffle(study_words);
-
+const word_order = study_words.map((item, index) => ({
+  serial_position: index + 1,
+  word_id: item.id,
+  word: item.word
+}));
 /* ------------------------
    単語提示フェーズ
 ------------------------ */
 
-study_words.forEach(function(word){
-
+study_words.forEach(function(item, index){
   /* 注視点 ＋ */
 
   timeline.push({
@@ -195,13 +200,18 @@ study_words.forEach(function(word){
     stimulus: `
       <div class="center-text"
            style="font-size:100px;">
-        ${word}
+        ${item.word}
       </div>
     `,
 
     choices: "NO_KEYS",
 
-    trial_duration: 5000
+    trial_duration: 5000,
+     data: {
+      word_id: item.id,
+      word: item.word,
+      serial_position: index + 1
+    }
 
   });
 
